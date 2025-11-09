@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+jinja2
+mysql-connector-python
+requests
+yfinance
+itsdangerous
+python-multipart
+python-dotenv

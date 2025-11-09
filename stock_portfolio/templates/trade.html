@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trade</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <meta http-equiv="refresh" content="15">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/dashboard" class="brand">Stock Portfolio</a>
+    <div class="nav-links">
+      <a href="/trade">Trade</a>
+      <a href="/logout">Logout</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>Trade</h1>
+
+    <section class="card">
+      <div class="row">
+        <div>
+          <div class="muted">Wallet</div>
+          <div class="big">₹ {{ '%.2f' | format(user.wallet) }}</div>
+        </div>
+        <div>
+          <label>Portfolio</label>
+          <form method="get" action="/trade" class="inline-form">
+            <select name="portfolio_id">
+              {% for p in portfolios %}
+                <option value="{{ p.portfolio_id }}" {% if p.portfolio_id == portfolio_id %}selected{% endif %}>{{ p.portfolio_name }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn">Switch</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Market</h2>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th>Price</th>
+            <th>Open</th>
+            <th>% Change</th>
+            <th>Volume</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in market %}
+          <tr>
+            <td>{{ m.stock_symbol }}</td>
+            <td>₹ {{ '%.2f' | format(m.current_price) }}</td>
+            <td>₹ {{ '%.2f' | format(m.open_price) }}</td>
+            <td class="{{ 'profit' if m.percent_change >= 0 else 'loss' }}">{{ '%.2f' | format(m.percent_change) }}%</td>
+            <td>{{ m.volume or '-' }}</td>
+            <td>
+              <form method="post" action="/buy" class="inline-form">
+                <input type="hidden" name="stock_symbol" value="{{ m.stock_symbol }}" />
+                <input type="hidden" name="portfolio_id" value="{{ portfolio_id }}" />
+                <input type="number" name="quantity" min="1" placeholder="Qty" required />
+                <button class="btn" type="submit">Buy</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

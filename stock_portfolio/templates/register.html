@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/dashboard" class="brand">Stock Portfolio</a>
+    <div class="nav-links">
+      <a href="/">Login</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>Register</h1>
+    {% if error %}
+      <div class="alert">{{ error }}</div>
+    {% endif %}
+    <form method="post" action="/register" class="card form">
+      <div class="row">
+        <label>First Name
+          <input type="text" name="first_name" required>
+        </label>
+        <label>Last Name
+          <input type="text" name="last_name" required>
+        </label>
+      </div>
+      <div class="row">
+        <label>Date of Birth
+          <input type="date" name="dob" required>
+        </label>
+        <label>Contact Number
+          <input type="text" name="contact_number" placeholder="Optional">
+        </label>
+      </div>
+      <div class="row">
+        <label>Username
+          <input type="text" name="username" required>
+        </label>
+        <label>Password
+          <input type="password" name="password" required>
+        </label>
+      </div>
+      <button type="submit" class="btn">Create Account</button>
+    </form>
+  </main>
+</body>
+</html>

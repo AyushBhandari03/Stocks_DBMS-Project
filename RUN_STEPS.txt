@@ -1,0 +1,91 @@
+Stock Portfolio Website - Windows Setup Steps (Shareable)
+
+These steps set up MySQL + Python and run the FastAPI app on a Windows PC.
+Follow them in order. Copy/paste commands are PowerShell-friendly.
+
+1) Prerequisites
+- Install MySQL 8.x (remember the root password you set)
+- Install Python 3.10+ (ensure the 'py' launcher works)
+- Open PowerShell
+
+2) Go to the project folder
+# Replace <path> with where you placed the 'pro' folder
+cd <path>\pro
+
+3) Create a Python virtual environment and install dependencies
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r .\stock_portfolio\requirements.txt
+
+4) Create the database and load schema
+mysql -u root -p
+# When prompted, enter your MySQL root password
+
+# In the MySQL shell, run these SQL commands:
+CREATE DATABASE IF NOT EXISTS `Stock Portfolio Management`;
+USE `Stock Portfolio Management`;
+SOURCE <path>/pro/project_script.sql;
+-- Optional: triggers & stored procedures
+SOURCE <path>/pro/stock_portfolio/dbms_extras.sql;
+
+-- If stock_catalog is empty, add a few test symbols:
+INSERT INTO stock_catalog (stock_symbol, company_name, industry, `exchange`) VALUES
+('RELIANCE','Reliance Industries','Energy','NSE'),
+('TCS','Tata Consultancy Services','IT Services','NSE'),
+('INFY','Infosys','IT Services','NSE');
+
+5) Create the application DB user (avoids 1045 Access Denied)
+-- Still in the MySQL shell, run:
+SOURCE <path>/pro/stock_portfolio/db_user_setup.sql;
+-- This recreates 'portfolio_user' with password 'Portfolio#2025' and grants privileges.
+
+6) Configure the app to use this DB user
+Option A (recommended): create a .env file
+- Copy .\stock_portfolio\.env.example to .\stock_portfolio\.env
+- Set these values (if different):
+  MYSQL_HOST=localhost
+  MYSQL_USER=portfolio_user
+  MYSQL_PASSWORD=Portfolio#2025
+  MYSQL_DATABASE=Stock Portfolio Management
+
+Option B: edit code (not recommended)
+- Update .\stock_portfolio\db.py with the same values.
+
+7) Start the web app
+cd .\stock_portfolio
+uvicorn app:app
+# If your environment prefers explicit python path:
+# ..\..\.venv\Scripts\python.exe -m uvicorn app:app
+
+8) Health check
+Open http://127.0.0.1:8000/health
+- Expect: OK: DB reachable as portfolio_user@localhost on Stock Portfolio Management
+
+9) Register and Login
+- Register at http://127.0.0.1:8000/register (choose any username/password; they are stored in the database)
+- After registering, you are redirected to login with a green success message
+- Login at http://127.0.0.1:8000/
+- You will be redirected to the Dashboard
+
+10) Run the market updater (separate PowerShell window)
+cd <path>\pro\stock_portfolio
+.\.venv\Scripts\Activate.ps1
+python .\market_updater.py
+# This updates prices roughly every 15 seconds for symbols in stock_catalog.
+
+Troubleshooting quick fixes
+- Access denied (1045) for 'portfolio_user': re-run step 5 and ensure your .env (or db.py) matches the same password.
+- Could not import module 'app': run uvicorn from the stock_portfolio folder, or use module path
+  python -m uvicorn stock_portfolio.app:app
+- Form/multipart error: pip install python-multipart
+- Session/secret error: pip install itsdangerous
+- No stocks on Trade page: insert symbols in step 4, then run the updater for ~30 seconds.
+- PowerShell blocks venv activation: skip activation and run with full path
+  <path>\pro\.venv\Scripts\python.exe -m uvicorn app:app
+
+Optional: Automated DB user setup via API (if you set root creds in .env)
+- Set MYSQL_ROOT_USER and MYSQL_ROOT_PASSWORD in .\stock_portfolio\.env
+- Start the app, then POST to http://127.0.0.1:8000/setup-db-user (Postman/curl)
+- Check http://127.0.0.1:8000/health afterwards
+
+You’re ready! Share this file with your friend along with the project folder.

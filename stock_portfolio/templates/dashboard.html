@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/dashboard" class="brand">Stock Portfolio</a>
+    <div class="nav-links">
+      <a href="/trade">Trade</a>
+      <a href="/logout">Logout</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>Welcome, {{ user.first_name }} {{ user.last_name }}</h1>
+    <div class="grid">
+      <section class="card">
+        <h2>Wallet</h2>
+        <p class="big">₹ {{ '%.2f' | format(user.wallet) }}</p>
+        <p>Member since: {{ user.registration_date }}</p>
+      </section>
+      <section class="card">
+        <h2>Create New Portfolio</h2>
+        <form method="post" action="/create_portfolio" class="form">
+          <label>Portfolio Name
+            <input type="text" name="portfolio_name" placeholder="My Portfolio" required />
+          </label>
+          <button type="submit" class="btn">Create</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Your Portfolios</h2>
+      {% if portfolios %}
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Created</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in portfolios %}
+            <tr>
+              <td>{{ p.portfolio_name }}</td>
+              <td>{{ p.creation_date }}</td>
+              <td>
+                <a class="btn" href="/portfolio?portfolio_id={{ p.portfolio_id }}">Open</a>
+                <a class="btn secondary" href="/trade?portfolio_id={{ p.portfolio_id }}">Trade</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p>You have no portfolios yet.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
